@@ -6,7 +6,6 @@ import java.util.stream.IntStream;
 
 /**
  * Adaptive integer index sort.
- * @author Michael Mariano
  */
 public class IndexSortAlgo {
     // Tuning choices: avoid setup on small inputs and limit counters to 4 MiB.

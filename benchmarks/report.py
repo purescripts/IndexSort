@@ -1,4 +1,4 @@
-"""Generate the README benchmark tables and CSV from the eight JMH JSON files."""
+"""Generate the README benchmark tables and CSV from the seven JMH JSON files."""
 from pathlib import Path
 import csv
 import json
@@ -6,12 +6,12 @@ import os
 
 os.chdir(Path(__file__).resolve().parent)
 methods = ['v3', 'jdk', 'parallel', 'fuRadix', 'fuParallelRadix', 'fuQuick',
-           'fuParallelQuick', 'hppc', 'eclipse', 'coltMerge', 'fixed8', 'v2', 'original']
+           'fuParallelQuick', 'hppc', 'eclipse', 'coltMerge', 'fixed8']
 labels = ['IndexSort', 'JDK', 'JDK ∥', 'FU R', 'FU R ∥', 'FU Q', 'FU Q ∥',
-          'HPPC', 'Eclipse', 'Colt', 'Fixed', 'V2', '2013']
+          'HPPC', 'Eclipse', 'Colt', 'Fixed']
 types = ['random', 'sparse', 'dense', 'duplicates', 'nearly']
 data = {}
-for file in ['matrix', 'original', 'large', 'libraries', 'radix10m', 'radix100m', 'comparison10m', 'comparison100m']:
+for file in ['matrix', 'large', 'libraries', 'radix10m', 'radix100m', 'comparison10m', 'comparison100m']:
     for entry in json.loads(Path(file + '.json').read_text()):
         params = entry['params']
         key = (int(params['n']), params['type'], params['method'])
@@ -20,7 +20,7 @@ for file in ['matrix', 'original', 'large', 'libraries', 'radix10m', 'radix100m'
         assert metric['scoreUnit'] == 'ms/op' and alloc['scoreUnit'] == 'B/op'
         assert key not in data and len(metric['rawData'][0]) == 3
         data[key] = [metric['score'], metric['scoreError'], alloc['score'], *metric['rawData'][0]]
-assert len(data) == 435, len(data)
+assert set(data) == {(10**e, t, m) for e in range(2, 9) for t in types for m in methods}
 with open('summary.csv', 'w', newline='') as out:
     writer = csv.writer(out, lineterminator='\n')
     writer.writerow(['n','distribution','method','mean_ms','jmh_error_ms','allocated_bytes_per_op',

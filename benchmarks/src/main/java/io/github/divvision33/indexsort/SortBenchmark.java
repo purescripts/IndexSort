@@ -14,7 +14,7 @@ public class SortBenchmark {
     public int n;
     @Param({"random","sparse","dense","duplicates","nearly"})
     public String type;
-    @Param({"v3","v2","fixed8","jdk","parallel"})
+    @Param({"v3","fixed8","jdk","parallel"})
     public String method;
     private int[] input;
 
