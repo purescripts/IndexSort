@@ -2,7 +2,11 @@
 
 [Back to the README](README.md) · [Download the measurements](benchmarks/summary.csv) · [Reproduce the results](#build-test-and-reproduce)
 
-The suite covers 385 cases across 11 implementations, seven array sizes and five input distributions. Each case measures the time to produce a sorted copy, including the cost of copying for in-place sorts.
+[String sorting](#string-sorting) has a separate set of 50 measurements.
+
+## Integer sorting
+
+The integer suite covers 385 cases across 11 implementations, seven array sizes and five input distributions. Each case measures the time to produce a sorted copy, including the cost of copying for in-place sorts.
 
 ## Reading the tables
 
@@ -124,8 +128,40 @@ python3 benchmarks/report.py
 
 The main build runs JUnit checks against Arrays.sort, including signed extremes, duplicates, randomized arrays, parallel chunk boundaries, all supported digit widths, argument validation and input preservation. The adapter check compares seven adapters with Arrays.sort across 140 cases. The separate benchmark project depends on the locally installed library. Its dependencies are excluded from the release. The CI workflow builds and checks both projects on Linux, Windows and macOS with JDKs 17 and 21.
 
-The suite needs a POSIX shell, several GB of free memory and several minutes. The report generator uses Python 3.8+ and replaces the generated tables in this file and the summary in README.md. Running the full suite replaces the seven JSON files in benchmarks. For one longer comparison use the following command.
+The suite needs a POSIX shell, several GB of free memory and several minutes. The report generator reads the checked-in strings.json alongside the integer results. It uses Python 3.8+ and replaces the generated tables in this file and the summary in README.md. Running the full suite replaces the seven JSON files in benchmarks. For one longer comparison use the following command.
 
 ```sh
 java -jar benchmarks/target/benchmarks.jar SortBenchmark -p n=1000000 -p type=random -p method=v3,jdk,parallel,fuRadix,fuParallelRadix -f 3 -wi 5 -w 1s -i 10 -r 1s -prof gc
+```
+
+## String sorting
+
+Mean milliseconds per sorted copy, including allocation. Compare the first three methods for arrays and the last two for ArrayList inputs. Each setup checks both IndexSort results against Arrays.sort before timing.
+
+<!-- strings -->
+
+| Strings | Dataset | IndexSort array | Arrays.sort | Arrays.parallelSort | IndexSort list | List.sort |
+|---:|---|---:|---:|---:|---:|---:|
+| 10,000 | ascii | 0.530 | 1.938 | 0.899 | 0.585 | 1.974 |
+| 10,000 | prefix | 1.261 | 2.825 | 1.275 | 1.266 | 2.883 |
+| 10,000 | unicode | 0.933 | 2.252 | 0.994 | 1.064 | 2.187 |
+| 10,000 | duplicates | 0.316 | 1.187 | 0.584 | 0.351 | 1.129 |
+| 10,000 | ordered | 0.098 | 0.117 | 0.096 | 0.126 | 0.118 |
+| 250,000 | ascii | 17.347 | 83.793 | 18.929 | 19.449 | 83.078 |
+| 250,000 | prefix | 43.110 | 131.911 | 31.391 | 48.064 | 136.031 |
+| 250,000 | unicode | 21.819 | 91.427 | 20.887 | 26.132 | 88.806 |
+| 250,000 | duplicates | 8.965 | 31.748 | 13.454 | 11.376 | 29.048 |
+| 250,000 | ordered | 3.002 | 4.041 | 3.000 | 15.854 | 3.903 |
+
+<!-- end strings -->
+
+Random identifiers use unsigned base-36 longs. Prefix inputs share a 72-character path before the identifier. Unicode inputs add one of eight prefixes, including emoji and combining marks. Duplicates draw from those eight strings alone. Ordered inputs are presorted identifiers. The random seed is 42.
+
+JMH 1.37 used one fork per case, one caller thread, a 2 GiB heap, three 200 ms warmups and five 250 ms measurement iterations on the same Mac as the integer tests. These are workload examples. Differences between short runs can reflect JVM and system noise. The [raw JSON](benchmarks/strings.json) includes iteration timings and GC allocation measurements.
+
+After building the library and benchmark JAR, run from the repository root.
+
+```sh
+java -jar benchmarks/target/benchmarks.jar StringBenchmark -foe true -prof gc -rf json -rff benchmarks/strings.json
+python3 benchmarks/report.py
 ```

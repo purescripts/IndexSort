@@ -75,3 +75,24 @@ summary.extend(['', f'For 100 million random integers, IndexSort allocated about
 
 update_section('BENCHMARKS.md', 'results', lines)
 update_section('README.md', 'summary', summary)
+
+# String data is collected separately so the integer suite can run independently.
+string_rows = {}
+for entry in json.loads(Path('strings.json').read_text()):
+    param = entry['params']
+    name = entry['benchmark'].split('.')[-1]
+    key = int(param['n']), param['type'], name
+    metric = entry['primaryMetric']
+    assert metric['scoreUnit'] == 'ms/op' and len(metric['rawData'][0]) == 5
+    assert key not in string_rows
+    string_rows[key] = metric['score']
+string_methods = ['index', 'jdk', 'parallel', 'indexList', 'jdkList']
+string_types = ['ascii', 'prefix', 'unicode', 'duplicates', 'ordered']
+assert len(string_rows) == 50
+rows = ['| Strings | Dataset | IndexSort array | Arrays.sort | Arrays.parallelSort | IndexSort list | List.sort |',
+        '|---:|---|---:|---:|---:|---:|---:|']
+for size in [10000, 250000]:
+    for kind in string_types:
+        values = [string_rows[size, kind, name] for name in string_methods]
+        rows.append(f'| {size:,} | {kind} | ' + ' | '.join(f'{v:.3f}' for v in values) + ' |')
+update_section('BENCHMARKS.md', 'strings', rows)

@@ -69,11 +69,36 @@ class ListExample {
 
 Natural order requires non-null, mutually comparable values. For nullable strings, use `IndexSort.sort(names, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))`. The input container must be non-null. To sort long values use `List<Long>` or `Long[]`. Primitive `long[]` is unsupported.
 
-Lists and object arrays use Java's stable comparison sorts. The adaptive algorithm and performance measurements below apply only to primitive `int[]` inputs.
+### String sorting
 
-For radix tuning, import `io.github.divvision33.indexsort.IndexSortAlgo` and call `new IndexSortAlgo(11).indexSort(input)`. The constructor accepts 4–16 bits per digit. Most callers can use `IndexSort.sort(input)` directly.
+Both `IndexSort.sort(String[])` and `IndexSort.sort(List<String>)` use character indexing for large, unsorted inputs. The order matches Java's `String.compareTo` exactly, including case, emoji and combining characters. Use a comparator for case-insensitive or locale-specific ordering. Custom comparators, `sortBy` and other object types use Java's stable comparison sorts.
+
+```java
+List<String> labels = List.of("code", "cap", "car", "co", "cap");
+List<String> sorted = IndexSort.sort(labels);
+// [cap, cap, car, co, code]
+```
+
+The diagram illustrates the radix steps. The implementation uses Java's sort for small groups of 64 or fewer strings.
+
+```text
+code, cap, car, co, cap
+         │ skip shared "c"
+         ├─ a → cap, car, cap
+         │      ├─ p → cap, cap
+         │      └─ r → car
+         └─ o → code, co
+                ├─ end → co
+                └─ d   → code
+```
+
+The sorter examines UTF-16 code units from left to right. It distributes strings by the high byte when that varies, then the low byte. A separate end bucket places a shorter prefix before any continuation, even a NUL character. Forward placement preserves ties. Groups of at least 65,536 strings can split into parallel tasks that write to separate ranges. After 48 splits on any path, Java's stable sort bounds recursion. The algorithm shares one scratch array across groups and copies references only. Lists also use an intermediate string array.
+
+[See string timings and reproduction instructions](BENCHMARKS.md#string-sorting).
 
 ## How integer indexing works
+
+For integer radix tuning, import `io.github.divvision33.indexsort.IndexSortAlgo` and call `new IndexSortAlgo(11).indexSort(input)`. The constructor accepts 4–16 bits per digit. Most callers can use `IndexSort.sort(input)` directly.
 
 IndexSort first decides whether it needs to sort at all. For larger inputs it checks the order and finds the minimum and maximum in one scan. The range is the number of possible integers between those bounds, including both endpoints.
 
@@ -114,7 +139,7 @@ Default radix width is eight bits. For 17–24 significant bits and at least 8,1
 
 With fixed-width keys, bounded chunks and the counting threshold, time and extra space are O(n). Counting uses one output and at most 4 MiB of counters. Radix uses up to two n-element buffers beyond the input plus one histogram per chunk. At 100 million values the input and two buffers alone occupy about 1.12 GiB. Allow headroom for garbage collection.
 
-## Performance benchmarks
+## Integer performance benchmarks
 
 The JMH suite measures the time to return a sorted copy across 11 implementations, including the JDK, fastutil, Eclipse Collections, HPPC and Colt. These examples come from one 12-thread Mac running Java 17. Input size, distribution and available memory can change the results.
 

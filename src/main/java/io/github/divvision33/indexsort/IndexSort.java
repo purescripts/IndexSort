@@ -30,7 +30,19 @@ public final class IndexSort {
      * @return a new array-backed list
      */
     public static <T extends Comparable<? super T>> List<T> sort(List<? extends T> input) {
-        return sort(input, Comparator.naturalOrder());
+        ArrayList<T> copy = new ArrayList<>(input);
+        if (!copy.isEmpty() && copy.get(0) instanceof String) {
+            String[] strings = copy.toArray(String[]::new);
+            StringRadix.sort(strings);
+            // All returned elements came from this same list.
+            for (int i = 0; i < strings.length; i++) {
+                @SuppressWarnings("unchecked") T value = (T) strings[i];
+                copy.set(i, value);
+            }
+        } else {
+            copy.sort(Comparator.naturalOrder());
+        }
+        return copy;
     }
 
     /**
@@ -67,7 +79,8 @@ public final class IndexSort {
      */
     public static <T extends Comparable<? super T>> T[] sort(T[] input) {
         T[] copy = input.clone();
-        Arrays.sort(copy);
+        if (copy instanceof String[] strings) StringRadix.sort(strings);
+        else Arrays.sort(copy);
         return copy;
     }
 
