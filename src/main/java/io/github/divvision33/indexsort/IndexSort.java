@@ -40,7 +40,7 @@ public final class IndexSort {
                 copy.set(i, value);
             }
         } else {
-            copy.sort(Comparator.naturalOrder());
+            DateRadix.sort(copy, Function.identity());
         }
         return copy;
     }
@@ -68,7 +68,9 @@ public final class IndexSort {
      */
     public static <T, K extends Comparable<? super K>> List<T> sortBy(
             List<? extends T> input, Function<? super T, ? extends K> key) {
-        return sort(input, Comparator.comparing(key));
+        List<T> copy = new ArrayList<>(input);
+        DateRadix.sort(copy, Objects.requireNonNull(key));
+        return copy;
     }
 
     /**
@@ -80,7 +82,7 @@ public final class IndexSort {
     public static <T extends Comparable<? super T>> T[] sort(T[] input) {
         T[] copy = input.clone();
         if (copy instanceof String[] strings) StringRadix.sort(strings);
-        else Arrays.sort(copy);
+        else DateRadix.sort(Arrays.asList(copy), Function.identity());
         return copy;
     }
 
@@ -95,7 +97,7 @@ public final class IndexSort {
     public static <T, K extends Comparable<? super K>> T[] sortBy(
             T[] input, Function<? super T, ? extends K> key) {
         T[] copy = input.clone();
-        Arrays.sort(copy, Comparator.comparing(key));
+        DateRadix.sort(Arrays.asList(copy), Objects.requireNonNull(key));
         return copy;
     }
 }

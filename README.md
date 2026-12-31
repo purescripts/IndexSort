@@ -69,9 +69,35 @@ class ListExample {
 
 Natural order requires non-null, mutually comparable values. For nullable strings, use `IndexSort.sort(names, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))`. The input container must be non-null. To sort long values use `List<Long>` or `Long[]`. Primitive `long[]` is unsupported.
 
+### Date and timestamp sorting
+
+Use `sort` for arrays or lists of dates and `sortBy` for records. Both return a new container and preserve the order of equal keys.
+
+```java
+record Reading(Instant time, String label) {}
+
+Instant t = Instant.parse("2026-01-01T00:00:00Z");
+Instant[] times = IndexSort.sort(new Instant[]{t.plusNanos(1), t});
+List<Reading> readings = List.of(new Reading(t.plusNanos(1), "B"), new Reading(t, "A"));
+List<Reading> byTime = IndexSort.sortBy(readings, Reading::time);
+```
+
+| Date type | Indexed fields in order of significance |
+|---|---|
+| LocalDate | Epoch day |
+| YearMonth | Year × 12 plus zero-based month |
+| java.util.Date | Epoch milliseconds |
+| LocalDateTime | Epoch day, nanoseconds of day |
+| Instant | Epoch second, nanoseconds within the second |
+| OffsetDateTime and ZonedDateTime | Epoch second, nanoseconds, then Java natural ordering for tied instants |
+
+IndexSort builds numeric keys for a single concrete date type. Stable byte passes sort the lower-priority field first, then the signed primary field. Constant bytes are skipped. Sorting positions keeps the original objects intact and avoids packing full-range timestamps into a single long. Extra storage is linear in the input size.
+
+For offset and zoned values, use `IndexSort.sortBy(events, ZonedDateTime::toInstant)` on a list of zoned dates to preserve encounter order across representations of the same instant. Explicit comparators, mixed key classes and subclasses such as `java.sql.Timestamp` use Java comparison sorting. Use non-null values and deterministic key functions. The published integer and string benchmarks do not measure date performance.
+
 ### String sorting
 
-Both `IndexSort.sort(String[])` and `IndexSort.sort(List<String>)` use character indexing for large, unsorted inputs. The order matches Java's `String.compareTo` exactly, including case, emoji and combining characters. Use a comparator for case-insensitive or locale-specific ordering. Custom comparators, `sortBy` and other object types use Java's stable comparison sorts.
+Both `IndexSort.sort(String[])` and `IndexSort.sort(List<String>)` use character indexing for large, unsorted inputs. The order matches Java's `String.compareTo` exactly, including case, emoji and combining characters. Use a comparator for case-insensitive or locale-specific ordering. Custom string comparators and string keys passed to `sortBy` use Java's stable comparison sorts.
 
 ```java
 List<String> labels = List.of("code", "cap", "car", "co", "cap");
