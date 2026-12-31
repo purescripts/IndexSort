@@ -1,6 +1,33 @@
-# IndexSort 3.0.0
+<p align="center">
+  <img src="assets/indexsort.png" width="112" alt="IndexSort icon">
+</p>
 
-IndexSort returns a **sorted copy** of an `int[]`, an object array or any Java `List` implementation. The input stays unchanged. Java 17 or later. No runtime dependencies. [MIT license](LICENSE).
+<h1 align="center">IndexSort</h1>
+
+<p align="center">
+  <strong>High-performance adaptive sorting for Java, powered by value-based indexing.</strong><br>
+  Sort a copy. Keep the original.
+</p>
+
+<p align="center">
+  3.0.0 · Java 17+ · No runtime dependencies · <a href="LICENSE">MIT license</a><br>
+  <a href="#install">Install</a> · <a href="#use">Examples</a> · <a href="BENCHMARKS.md">Benchmarks</a>
+</p>
+
+Use one API for primitive `int[]`, object arrays and any Java `List`. Sort values directly or select a key from each record. Equal keys keep their relative order.
+
+```java
+int[] sorted = IndexSort.sort(numbers);
+List<String> names = IndexSort.sort(customerNames);
+List<Event> timeline = IndexSort.sortBy(events, Event::timestamp);
+```
+
+- **Integers** — IndexSort chooses a strategy based on input size, order and range. It counts dense values directly and skips constant bytes on the radix path.
+- **Strings** — Shared prefixes are scanned once per group. Character indexing preserves Java’s UTF-16 ordering, including emoji and combining marks.
+- **Dates and timestamps** — Seven date types support numeric indexing, with nanosecond precision where available and Java’s tie-breaking rules for time zones.
+- **Parallel processing** — Large integer and string sorts can split indexing work across CPU cores automatically.
+
+On a 12-thread Mac running Java 17, sorting a copy of **100 million random integers** averaged **571 ms** with IndexSort and **1,681 ms** with `Arrays.parallelSort`. Performance and memory use vary by workload. [Compare timings, allocations and test conditions](BENCHMARKS.md).
 
 ## Install
 
