@@ -1,4 +1,4 @@
-"""Generate the README benchmark tables and CSV from the seven JMH JSON files."""
+"""Generate the README summary, benchmark tables and CSV from the seven JMH JSON files."""
 from pathlib import Path
 import csv
 import json
@@ -33,7 +33,7 @@ for exponent in range(8, 1, -1):
     n = 10 ** exponent
     selected = [i for i, m in enumerate(methods) if any((n, t, m) in data for t in types)]
     unit, scale = ('µs', 1000) if n <= 10000 else ('ms', 1)
-    lines += [f'#### {n:,} integers · {unit} per sort', '',
+    lines += [f'### {n:,} integers · {unit} per sort', '',
               '| Input | ' + ' | '.join(labels[i] for i in selected) + ' |',
               '|---|' + '---:|' * len(selected)]
     for t in types:
@@ -48,11 +48,30 @@ for exponent in range(8, 1, -1):
                 row.append('**' + text + '**' if x == best else text)
         lines.append('| ' + t + ' | ' + ' | '.join(row) + ' |')
     lines.append('')
-lines += ['#### Approximate Java allocation per sort at 100 million integers (MiB)', '',
+lines += ['### Approximate Java allocation per sort at 100 million integers (MiB)', '',
           '| Input | IndexSort | JDK | JDK ∥ | FU R | FU R ∥ |', '|---|---:|---:|---:|---:|---:|']
 for t in types:
     lines.append('| ' + t + ' | ' + ' | '.join(f'{data[100000000,t,m][2]/2**20:.1f}' for m in methods[:5]) + ' |')
-readme = Path('../README.md')
-before, after = readme.read_text().split('<!-- results -->')
-after = after.split('<!-- end results -->')[1]
-readme.write_text(before + '<!-- results -->\n\n' + '\n'.join(lines) + '\n\n<!-- end results -->' + after)
+def update_section(filename, section, rows):
+    document = Path('..') / filename
+    start, end = f'<!-- {section} -->', f'<!-- end {section} -->'
+    before, rest = document.read_text().split(start)
+    _, after = rest.split(end)
+    document.write_text(before + start + '\n\n' + '\n'.join(rows) + '\n\n' + end + after)
+
+
+summary = [
+    '| Input | IndexSort | Arrays.parallelSort | fastutil parallel radix |',
+    '|---|---:|---:|---:|',
+]
+for n, distribution in [(1000000, 'sparse'), (10000000, 'sparse'), (100000000, 'random')]:
+    times = [data[n, distribution, m][0] for m in ('v3', 'parallel', 'fuParallelRadix')]
+    summary.append(f'| {n:,} {distribution} integers | ' +
+                   ' | '.join(f'{ms:,.2f} ms' for ms in times) + ' |')
+allocated = [data[100000000, 'random', m][2] / 2**20 for m in ('v3', 'fuParallelRadix')]
+summary.extend(['', f'For 100 million random integers, IndexSort allocated about {allocated[0]:.0f} MiB '
+                f'per sort and fastutil parallel radix allocated {allocated[1]:.0f} MiB. '
+                'Small timing differences may reflect measurement noise.'])
+
+update_section('BENCHMARKS.md', 'results', lines)
+update_section('README.md', 'summary', summary)
