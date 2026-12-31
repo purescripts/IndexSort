@@ -1,3 +1,5 @@
+package io.github.divvision33.indexsort;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Random;
@@ -9,10 +11,10 @@ import java.util.Random;
  * @version 2.0 June 22, 2013
  *
  */
-public class IndexSortAlgo{
+public class Original2013{
 
 	/**
-	 * Sort an array by using the Integer values that need to be sorted 
+	 * Sort an array by using the Integer values that need to be sorted
 	 * as the index numbers in an array, which in turn orders the list
 	 * @param arr - array to sort
 	 * @return sorted array
@@ -63,14 +65,14 @@ public class IndexSortAlgo{
 		for(int i=0;i<arr.length-1;i++)
 			if(arr[i]>arr[i+1])
 				return false;
-		return true;		
+		return true;
 	}
 	/********************************************************
 	 * Run algorithm Index Sort versus Java QuickSort
 	 ********************************************************/
 	public static void main(String [] args)
 	{
-		IndexSortAlgo IndexSort = new IndexSortAlgo();
+		Original2013 IndexSort = new Original2013();
 		int[]testArr=new int[100000];
 		int[]sortArr=new int[testArr.length];
 		int maxNum=testArr[0];
@@ -80,7 +82,7 @@ public class IndexSortAlgo{
 			if(testArr[i]>maxNum)
 				maxNum=testArr[i];
 		}
-		
+
 		System.out.println("Max Number in Array:"+maxNum+"\n");
 
 		long start,duration=0;
@@ -89,7 +91,7 @@ public class IndexSortAlgo{
 		duration=System.nanoTime()-start;
 		System.out.println("Index Sort"+"\nArray Length:"+testArr.length+"\nExecution Time:"+ duration/1000000000.0 +" secs");
 		System.out.println(IndexSort.isSorted(sortArr)?"Sort Successful\n":"Sort Unsucessful\n");
-		
+
 		start=System.nanoTime();
 		Arrays.sort(testArr);
 		duration=System.nanoTime()-start;

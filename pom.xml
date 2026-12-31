@@ -1,0 +1,67 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.divvision33</groupId>
+  <artifactId>indexsort</artifactId>
+  <version>3.0.0</version>
+  <name>IndexSort</name>
+  <description>Adaptive parallel integer sorting for Java</description>
+  <url>https://github.com/purescripts/IndexSort</url>
+  <licenses>
+    <license><name>MIT License</name><url>https://opensource.org/license/mit/</url><distribution>repo</distribution></license>
+  </licenses>
+  <developers>
+    <developer><id>divvision33</id><name>Michael Mariano</name><url>https://github.com/divvision33</url><organization>Divvision33</organization></developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/purescripts/IndexSort.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/purescripts/IndexSort.git</developerConnection>
+    <url>https://github.com/purescripts/IndexSort</url>
+  </scm>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <resources>
+      <resource><directory>.</directory><includes><include>LICENSE</include></includes><targetPath>META-INF</targetPath></resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-source-plugin</artifactId><version>3.3.1</version>
+        <executions><execution><id>sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-javadoc-plugin</artifactId><version>3.11.2</version>
+        <executions><execution><id>javadoc</id><goals><goal>jar</goal></goals></execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <profile>
+      <id>release</id>
+      <build><plugins>
+        <plugin>
+          <artifactId>maven-gpg-plugin</artifactId><version>3.2.7</version>
+          <executions><execution><id>sign</id><phase>verify</phase><goals><goal>sign</goal></goals></execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.sonatype.central</groupId><artifactId>central-publishing-maven-plugin</artifactId><version>0.12.0</version>
+          <extensions>true</extensions>
+          <configuration><publishingServerId>central</publishingServerId><autoPublish>false</autoPublish></configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
+</project>
