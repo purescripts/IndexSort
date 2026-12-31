@@ -57,6 +57,21 @@ class StringRadixTest {
         check(a);
     }
 
+    @Test void parallelPrefixAndRareBuckets() {
+        String prefix = "customer/".repeat(8);
+        String[] keys = new String[100003];
+        Arrays.setAll(keys, i -> prefix + (i % 37));
+        // One chunk changes the common prefix, another changes the high byte.
+        keys[51234] = prefix;
+        keys[91111] = prefix + "\u0100";
+        keys[31] = prefix + "\0";
+        check(keys);
+
+        // Exercise large, nonzero-offset subranges and stable placement across chunks.
+        Arrays.setAll(keys, i -> i % 7 == 0 ? "a" : "z" + prefix + (i % 257));
+        check(keys);
+    }
+
     @Test void customOrderingStaysSeparate() {
         List<String> values = new ArrayList<>(Collections.nCopies(500, "b"));
         values.add("A");

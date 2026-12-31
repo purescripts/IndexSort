@@ -142,16 +142,16 @@ Mean milliseconds per sorted copy, including allocation. Compare the first three
 
 | Strings | Dataset | IndexSort array | Arrays.sort | Arrays.parallelSort | IndexSort list | List.sort |
 |---:|---|---:|---:|---:|---:|---:|
-| 10,000 | ascii | 0.530 | 1.938 | 0.899 | 0.585 | 1.974 |
-| 10,000 | prefix | 1.261 | 2.825 | 1.275 | 1.266 | 2.883 |
-| 10,000 | unicode | 0.933 | 2.252 | 0.994 | 1.064 | 2.187 |
-| 10,000 | duplicates | 0.316 | 1.187 | 0.584 | 0.351 | 1.129 |
-| 10,000 | ordered | 0.098 | 0.117 | 0.096 | 0.126 | 0.118 |
-| 250,000 | ascii | 17.347 | 83.793 | 18.929 | 19.449 | 83.078 |
-| 250,000 | prefix | 43.110 | 131.911 | 31.391 | 48.064 | 136.031 |
-| 250,000 | unicode | 21.819 | 91.427 | 20.887 | 26.132 | 88.806 |
-| 250,000 | duplicates | 8.965 | 31.748 | 13.454 | 11.376 | 29.048 |
-| 250,000 | ordered | 3.002 | 4.041 | 3.000 | 15.854 | 3.903 |
+| 10,000 | ascii | 0.494 | 1.949 | 0.887 | 0.525 | 1.951 |
+| 10,000 | prefix | 1.151 | 2.954 | 1.278 | 1.133 | 2.805 |
+| 10,000 | unicode | 0.913 | 2.112 | 0.971 | 1.018 | 2.157 |
+| 10,000 | duplicates | 0.296 | 1.209 | 0.578 | 0.338 | 1.143 |
+| 10,000 | ordered | 0.095 | 0.115 | 0.095 | 0.128 | 0.116 |
+| 250,000 | ascii | 13.681 | 85.536 | 18.734 | 17.333 | 83.785 |
+| 250,000 | prefix | 24.218 | 132.360 | 31.446 | 27.071 | 126.253 |
+| 250,000 | unicode | 13.164 | 88.605 | 21.676 | 17.343 | 90.946 |
+| 250,000 | duplicates | 3.973 | 30.477 | 12.804 | 6.352 | 29.387 |
+| 250,000 | ordered | 2.990 | 8.893 | 2.955 | 5.702 | 9.518 |
 
 <!-- end strings -->
 
@@ -164,4 +164,19 @@ After building the library and benchmark JAR, run from the repository root.
 ```sh
 java -jar benchmarks/target/benchmarks.jar StringBenchmark -foe true -prof gc -rf json -rff benchmarks/strings.json
 python3 benchmarks/report.py
+```
+
+### Repeat measurements on large string arrays
+
+A separate run compared shared prefixes and mixed Unicode on 250,000 strings across three fresh JVM forks per case. Each fork used four warmups and six timed iterations. Values below are JMH means and reported 99.9% error margins in milliseconds per sorted copy. The comparison covers these two datasets on one machine. Already sorted arrays were effectively tied in the broader run above.
+
+| Input | IndexSort | Arrays.parallelSort |
+|---|---:|---:|
+| 72-character shared prefix | 23.39 ± 0.59 | 30.53 ± 0.66 |
+| Mixed Unicode | 13.85 ± 0.88 | 22.00 ± 3.13 |
+
+[Raw measurements](benchmarks/strings-repeat.json)
+
+```sh
+java -jar benchmarks/target/benchmarks.jar 'StringBenchmark.(index|parallel)$' -p n=250000 -p type=prefix,unicode -f 3 -wi 4 -i 6 -foe true -prof gc -rf json -rff benchmarks/strings-repeat.json
 ```

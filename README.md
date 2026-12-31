@@ -92,7 +92,9 @@ code, cap, car, co, cap
                 └─ d   → code
 ```
 
-The sorter examines UTF-16 code units from left to right. It distributes strings by the high byte when that varies, then the low byte. A separate end bucket places a shorter prefix before any continuation, even a NUL character. Forward placement preserves ties. Groups of at least 65,536 strings can split into parallel tasks that write to separate ranges. After 48 splits on any path, Java's stable sort bounds recursion. The algorithm shares one scratch array across groups and copies references only. Lists also use an intermediate string array.
+The sorter examines UTF-16 code units from left to right. It distributes strings by the high byte when that varies, then the low byte. A separate end bucket places a shorter prefix before any continuation, even a NUL character. Forward placement preserves ties. For groups of at least 65,536 strings, up to 12 chunks compare their keys with the same reference string. The shortest match gives the shared prefix. Each chunk counts both bytes of the next character in one scan. The counts determine a separate output range for each chunk within each bucket. Earlier chunks receive earlier positions, so equal strings keep their order even when tasks finish out of order.
+
+Independent buckets can then sort in parallel. After 48 splits on any path, Java's stable sort bounds recursion. The algorithm shares one scratch array across groups and copies references only. Lists also use an intermediate string array.
 
 [See string timings and reproduction instructions](BENCHMARKS.md#string-sorting).
 
