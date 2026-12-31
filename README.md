@@ -1,6 +1,6 @@
 # IndexSort 3.0.0
 
-IndexSort sorts signed Java `int[]` values into a **new array**, leaving the input untouched. It selects a strategy from the size, order and range of the data. Java 17 or later. No runtime dependencies. [MIT license](LICENSE).
+IndexSort returns a **sorted copy** of an `int[]`, an object array or any Java `List` implementation. The input stays unchanged. Java 17 or later. No runtime dependencies. [MIT license](LICENSE).
 
 ## Install
 
@@ -38,11 +38,42 @@ public class Example {
 }
 ```
 
-Empty, singleton and already sorted arrays also return new arrays. Null throws `NullPointerException`. All signed int values are supported. There are no overloads for floating point, long or object arrays. Callers must avoid modifying the input during sorting.
+### Lists and object arrays
+
+Use `sort` for natural order, pass a comparator for a custom order, or use `sortBy` to select a field. The result of a list call is a new, mutable `ArrayList` even when the input is a `LinkedList`, `List.of(...)` or an unmodifiable view. Copies share the same element objects. Equal keys keep their input order.
+
+```java
+import io.github.divvision33.indexsort.IndexSort;
+import java.time.LocalDate;
+import java.util.*;
+
+class ListExample {
+    record Event(String name, LocalDate day) {}
+
+    public static void main(String[] args) {
+        var names = new ArrayList<>(List.of("Zoe", "Ada"));
+        List<String> sorted = IndexSort.sort(names);
+
+        var dates = new LinkedList<>(List.of(
+            LocalDate.of(2026, 6, 15), LocalDate.of(2026, 1, 1)));
+        List<LocalDate> chronological = IndexSort.sort(dates);
+        List<LocalDate> newestFirst = IndexSort.sort(dates, Comparator.reverseOrder());
+
+        var events = List.of(new Event("Launch", dates.getFirst()),
+                             new Event("Planning", dates.getLast()));
+        List<Event> byDate = IndexSort.sortBy(events, Event::day);
+        String[] words = IndexSort.sort(new String[]{"pear", "apple"});
+    }
+}
+```
+
+Natural order requires non-null, mutually comparable values. For nullable strings, use `IndexSort.sort(names, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))`. The input container must be non-null. To sort long values use `List<Long>` or `Long[]`. Primitive `long[]` is unsupported.
+
+Lists and object arrays use Java's stable comparison sorts. The adaptive algorithm and performance measurements below apply only to primitive `int[]` inputs.
 
 For radix tuning, import `io.github.divvision33.indexsort.IndexSortAlgo` and call `new IndexSortAlgo(11).indexSort(input)`. The constructor accepts 4–16 bits per digit. Most callers can use `IndexSort.sort(input)` directly.
 
-## How it works
+## How integer indexing works
 
 IndexSort first decides whether it needs to sort at all. For larger inputs it checks the order and finds the minimum and maximum in one scan. The range is the number of possible integers between those bounds, including both endpoints.
 

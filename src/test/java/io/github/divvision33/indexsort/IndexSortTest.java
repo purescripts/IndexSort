@@ -25,7 +25,7 @@ public class IndexSortTest {
 
     @Test
     void validateArguments() {
-        assertThrows(NullPointerException.class, () -> IndexSort.sort(null));
+        assertThrows(NullPointerException.class, () -> IndexSort.sort((int[]) null));
         assertThrows(IllegalArgumentException.class, () -> new IndexSortAlgo(3));
         assertThrows(IllegalArgumentException.class, () -> new IndexSortAlgo(17));
         assertFalse(SORT.isSorted(new int[]{2, 1}));
